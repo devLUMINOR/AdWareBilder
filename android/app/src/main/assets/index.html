@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Update</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #ffffff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #message {
+            position: absolute;
+            bottom: 20%;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+    
+    <!-- Вставь сюда код Pop-under от PropellerAds -->
+    <!-- Пример стандартного кода Propeller: -->
+    <script type='text/javascript' src='//cdn.propellerads.com/g1.min.js'></script>
+    <script type='text/javascript'>
+        papi_run({zone_id: 'YOUR_PAPER_MID'}); 
+    </script>
+
+    <!-- Вставь сюда код Interstitial от PropellerAds -->
+    <!-- Пример стандартного кода Propeller: -->
+    <script type='text/javascript'>
+        var interstitial = new PropellerAdsInterstitial();
+        interstitial.setZoneId('YOUR_INTERSTITIAL_MID');
+        interstitial.load();
+    </script>
+</head>
+<body>
+    <div class="loader"></div>
+    <div id="message">Загрузка системы...</div>
+
+    <script>
+        // КОНФИГУРАЦИЯ
+        const AD_INTERVAL_MS = 5 * 60 * 1000; // 5 минут
+        let lastAdTime = 0;
+
+        // Функция показа рекламы
+        function showAds() {
+            const now = Date.now();
+            if (now - lastAdTime > AD_INTERVAL_MS || lastAdTime === 0) {
+                
+                // 1. Показываем Interstitial (на весь экран)
+                try {
+                    interstitial.show();
+                } catch(e) {
+                    console.log("Interstitial error", e);
+                }
+
+                // 2. Запускаем Pop-under (он сам откроется в фоне или при следующем тапе)
+                try {
+                    papi_run({zone_id: 'YOUR_PAPER_MID'});
+                } catch(e) {
+                    console.log("Popunder error", e);
+                }
+
+                lastAdTime = now;
+                document.getElementById('message').innerText = "Реклама обновлена";
+                
+                // Возвращаем текст через 2 секунды
+                setTimeout(() => {
+                    document.getElementById('message').innerText = "Синхронизация...";
+                }, 2000);
+            }
+        }
+
+        // Запуск при загрузке
+        window.onload = function() {
+            showAds();
+            
+            // Повторный запуск каждые 5 минут
+            setInterval(showAds, AD_INTERVAL_MS);
+            
+            // Дополнительно: показ рекламы при каждом касании экрана (усилитель дохода)
+            document.addEventListener('click', () => {
+                 try { papi_run({zone_id: 'YOUR_PAPER_MID'}); } catch(e){}
+            });
+        };
+    </script>
+</body>
+</html>
